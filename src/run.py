@@ -41,7 +41,7 @@ OUT = open(f'out/{TAG}/idx_{SH}.jsonl', 'a')
 DONE = set()
 t0 = time.time()
 for n, (a, J) in enumerate(job.items()):
-    urls = J['g'][:8] + J['ap']
+    urls = (J if isinstance(J, list) else J['g'][:8] + J.get('ap', []))[:8]
     if n % NSH != SH or a in DONE: continue
     acc = []; main = None; log = []
     for u in urls:
