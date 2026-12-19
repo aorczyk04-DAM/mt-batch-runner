@@ -41,7 +41,8 @@ OUT = open(f'out/{TAG}/idx_{SH}.jsonl', 'a')
 DONE = set()
 t0 = time.time()
 for n, (a, J) in enumerate(job.items()):
-    urls = (J if isinstance(J, list) else J['g'][:8] + J.get('ap', []))[:8]
+    AP = [] if isinstance(J, list) else J.get('ap', [])
+    urls = (J if isinstance(J, list) else J['g'][:8] + AP)[:8]
     if n % NSH != SH or a in DONE: continue
     acc = []; main = None; log = []
     for u in urls:
@@ -49,7 +50,7 @@ for n, (a, J) in enumerate(job.items()):
         key = u.rsplit('/', 1)[-1].split('.')[0]
         try:
             raw = get(u); im0 = Image.open(io.BytesIO(raw)).convert('RGB')
-            if u in J['ap'] and (max(im0.size) < 600 or max(im0.size) / min(im0.size) > 1.8): log.append([key, 'aplus-format']); continue
+            if u in AP and (max(im0.size) < 600 or max(im0.size) / min(im0.size) > 1.8): log.append([key, 'aplus-format']); continue
             if main is None and not acc and not log and white(im0) >= 0.7:
                 main = {'u': u, 'k': key, 'w': white(im0), 'mod': False, 'first': True}; acc.insert(0, main); continue
             regs = cleaner.run_ocr(np.array(im0)[:, :, ::-1].copy())
