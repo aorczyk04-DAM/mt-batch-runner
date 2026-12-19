@@ -16,9 +16,10 @@ jobs:
       matrix: { shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
       - run: pip install -q pillow numpy opencv-python-headless onnxruntime pyclipper shapely pyyaml six && pip install -q --no-deps rapidocr-onnxruntime==1.2.3
       - run: |
-          F=$(git diff --name-only HEAD~1 HEAD -- job | head -1)
+          F=$(git log -1 --name-only --format= -- job | grep json | head -1)
           echo "job=$F"; python3 src/run.py ${{ matrix.shard }} 20 "$F"
       - run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
