@@ -1,0 +1,26 @@
+name: run
+on:
+  push:
+    branches: [main]
+    paths: ['job/*.json']
+permissions:
+  contents: write
+concurrency:
+  group: run-${{ github.sha }}
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow numpy opencv-python-headless onnxruntime pyclipper shapely pyyaml six && pip install -q --no-deps rapidocr-onnxruntime==1.2.3
+      - run: |
+          F=$(git diff --name-only HEAD~1 HEAD -- job | head -1)
+          echo "job=$F"; python3 src/run.py ${{ matrix.shard }} 20 "$F"
+      - run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add out && git commit -q -m "out ${{ matrix.shard }}" || exit 0
+          for i in 1 2 3 4 5 6 7 8 9 10; do git pull --rebase -q -X theirs && git push -q && break; sleep $((RANDOM % 20 + 5)); done
